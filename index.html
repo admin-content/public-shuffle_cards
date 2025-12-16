@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シャッフルカードアプリ</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --bg-color: #111827; /* 背景をダークネイビー/黒系に変更してゴールドを強調 */
+            --card-width: 140px;
+            --card-height: 200px;
+            --card-radius: 12px;
+            --text-color: #f3f4f6; /* テキストを白系に */
+            
+            /* ゴールド系のカラーパレット */
+            --gold-main: #d4af37;
+            --gold-light: #fcd34d;
+            --gold-dark: #856404;
+            --gold-glow: rgba(212, 175, 55, 0.5);
+
+            /* シルバー系のカラーパレット */
+            --silver-main: #c0c0c0;
+            --silver-light: #e5e7eb;
+            --silver-dark: #6b7280;
+            --silver-glow: rgba(192, 192, 192, 0.5);
+
+            /* ブロンズ系のカラーパレット */
+            --bronze-main: #cd7f32;
+            --bronze-light: #ffcc99;
+            --bronze-dark: #8b4513;
+            --bronze-glow: rgba(205, 127, 50, 0.5);
+
+            /* コッパー（銅）系のカラーパレット */
+            --copper-main: #b87333;
+            --copper-light: #e6ac86;
+            --copper-dark: #7c4d3a;
+            --copper-glow: rgba(184, 115, 51, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #1f2937 0%, #111827 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: var(--gold-main); /* タイトルもゴールドに */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+        }
+
+        /* コントロールパネル */
+        .controls {
+            background: rgba(255, 255, 255, 0.1); /* 半透明にして背景を活かす */
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            color: white;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 8px;
+            border: 1px solid #4b5563;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border-radius: 6px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+            filter: grayscale(100%);
+        }
+
+        /* REVEALボタン非活性時の特別色設定（薄いブロンズ調） */
+        #btn-reveal:disabled {
+            filter: none; /* グレースケール解除 */
+            background: var(--copper-main); /* 銅色ベース */
+            opacity: 0.3; /* 薄く表示 */
+            color: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--copper-dark);
+        }
+
+        #btn-shuffle {
+            /* ゴールドボタン */
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-main));
+            color: #000;
+            border: 1px solid var(--gold-light);
+        }
+        #btn-shuffle:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--gold-main), var(--gold-light));
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        #btn-reveal {
+            /* コッパー（銅）ボタン */
+            background: linear-gradient(135deg, var(--copper-dark), var(--copper-main));
+            color: #fff;
+            border: 1px solid var(--copper-light);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        #btn-reveal:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--copper-main), var(--copper-light));
+            box-shadow: 0 0 15px var(--copper-glow);
+            color: #000;
+            text-shadow: none;
+        }
+
+        #btn-reset {
+            /* シルバーボタン */
+            background: linear-gradient(135deg, var(--silver-dark), var(--silver-main));
+            color: #000;
+            border: 1px solid var(--silver-light);
+            text-shadow: none;
+        }
+        #btn-reset:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--silver-main), var(--silver-light));
+            box-shadow: 0 0 15px var(--silver-glow);
+            color: #000;
+        }
+
+        /* カードエリア */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+            perspective: 1000px; /* 3D効果用 */
+            padding-bottom: 50px;
+        }
+
+        /* カード本体 */
+        .card {
+            width: var(--card-width);
+            height: var(--card-height);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        /* カードの状態制御クラス */
+        /* flipped: 表（隠し面）を表示している状態 */
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* カードの面（共通） */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* 裏側を見せない */
+            border-radius: var(--card-radius);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* 裏面（テキスト入力面） - 初期表示 */
+        /* デザイン調整：黒xゴールド */
+        .card-face.back {
+            background-color: #000000;
+            /* 繊細なテクスチャ */
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            
+            transform: rotateY(0deg);
+            z-index: 2;
+            
+            /* ゴールドの枠線と輝き */
+            border: 2px solid var(--gold-main);
+            box-shadow: 
+                0 0 15px var(--gold-glow),
+                inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        
+        /* 四隅の装飾 */
+        .card-face.back::before {
+            content: '';
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* 表面（隠し面/柄） - シャッフル後に見える面 */
+        .card-face.front {
+            /* 黒とゴールドの高級感あるストライプ */
+            background: repeating-linear-gradient(
+                135deg,
+                #0a0a0a,
+                #0a0a0a 10px,
+                #1a1a1a 10px,
+                #1a1a1a 20px,
+                #b8860b 20.5px, /* 細いゴールドライン */
+                #1a1a1a 21px
+            );
+            transform: rotateY(180deg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            border: 2px solid var(--gold-main);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+        
+        /* 表面のデザインアクセント */
+        .card-face.front::after {
+            content: '?';
+            font-size: 3.5rem;
+            /* ゴールドのグラデーション文字 */
+            background: linear-gradient(to bottom, var(--gold-light), var(--gold-main));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+        }
+
+        /* テキストエリア */
+        textarea.card-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--gold-light); /* 文字色を薄いゴールドに */
+            font-family: 'Hiragino Mincho ProN', 'MS PMincho', serif; /* 明朝体系で上品に */
+            text-shadow: 0 2px 2px rgba(0,0,0,0.8);
+            z-index: 2;
+        }
+
+        /* レスポンシブ対応 */
+        @media (max-width: 600px) {
+            :root {
+                --card-width: 100px;
+                --card-height: 140px;
+            }
+            .controls {
+                padding: 10px;
+                gap: 10px;
+            }
+            button {
+                font-size: 0.8rem;
+                padding: 8px 12px;
+                flex: 1;
+            }
+            .input-group {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 5px;
+            }
+            textarea.card-input {
+                font-size: 0.9rem;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SHUFFLE CARDS</h1>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="card-count">枚数 (2-20):</label>
+            <input type="number" id="card-count" min="2" max="20" value="5">
+        </div>
+        <button id="btn-shuffle">SHUFFLE</button>
+        <button id="btn-reveal" disabled>REVEAL ALL</button>
+        <button id="btn-reset">RESET</button>
+    </div>
+
+    <div class="card-container" id="card-container">
+        <!-- カードがここに生成されます -->
+    </div>
+
+    <script>
+        // DOM要素の取得
+        const container = document.getElementById('card-container');
+        const inputCount = document.getElementById('card-count');
+        const btnShuffle = document.getElementById('btn-shuffle');
+        const btnReveal = document.getElementById('btn-reveal');
+        const btnReset = document.getElementById('btn-reset');
+
+        // アプリケーションの状態
+        let isShuffled = false; // シャッフル済み（プレイ中）かどうか
+
+        // 初期化処理
+        function init() {
+            renderCards();
+
+            // イベントリスナーの設定
+            inputCount.addEventListener('change', handleCountChange);
+            btnShuffle.addEventListener('click', startShuffle);
+            btnReveal.addEventListener('click', revealAllCards);
+            btnReset.addEventListener('click', resetData);
+        }
+
+        // カード枚数変更時の処理
+        function handleCountChange() {
+            let count = parseInt(inputCount.value);
+            // バリデーション (2〜20枚)
+            if (count < 2) count = 2;
+            if (count > 20) count = 20;
+            inputCount.value = count;
+            
+            // モードをリセットして再描画
+            isShuffled = false;
+            updateButtonState();
+            renderCards();
+        }
+
+        // カード生成・描画処理
+        function renderCards() {
+            container.innerHTML = '';
+            const count = parseInt(inputCount.value);
+
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.id = i;
+
+                // カードの裏面（テキスト入力面） - 初期状態で見える
+                const backFace = document.createElement('div');
+                backFace.className = 'card-face back';
+
+                const textarea = document.createElement('textarea');
+                textarea.className = 'card-input';
+                textarea.value = (i + 1).toString(); // 初期値 1〜N
+                textarea.dataset.default = (i + 1).toString(); // デフォルト値を保持
+                
+                // フォーカス時のイベント（初期値クリア）
+                textarea.addEventListener('focus', function() {
+                    if (!isShuffled && this.value === this.dataset.default) {
+                        this.value = '';
+                    }
+                });
+
+                // シャッフル中は編集不可にする
+                if (isShuffled) {
+                    textarea.readOnly = true;
+                }
+
+                backFace.appendChild(textarea);
+
+                // カードの表面（隠し面/柄）
+                const frontFace = document.createElement('div');
+                frontFace.className = 'card-face front';
+
+                // 構造を組み立て
+                card.appendChild(backFace);
+                card.appendChild(frontFace);
+
+                // クリックイベント
+                card.addEventListener('click', () => handleCardClick(card));
+
+                container.appendChild(card);
+            }
+        }
+
+        // シャッフル処理
+        function startShuffle() {
+            // アニメーション中の連打防止のため、一時的にボタンを無効化
+            btnShuffle.disabled = true;
+            btnReveal.disabled = true;
+            btnReset.disabled = true;
+
+            const cards = Array.from(container.children);
+            
+            // 1. 全てのカードを「表面（柄）」にする（アニメーション）
+            // 既にめくられているカードがあっても、ここでflippedを追加することで閉じられる
+            cards.forEach(card => {
+                card.classList.add('flipped');
+                // テキストエリアを編集不可にする
+                const textarea = card.querySelector('textarea');
+                textarea.readOnly = true;
+                // フォーカスを外す（キーボードが開くのを防ぐ）
+                textarea.blur();
+            });
+
+            // 2. カードが裏返るのを待ってから配置をランダムにする
+            setTimeout(() => {
+                // DOM要素の順番をランダムに入れ替える
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    container.appendChild(cards[j]); // appendChildは既存要素を移動させる
+                }
+                
+                isShuffled = true;
+                updateButtonState(); // ボタン状態を復帰
+
+                // Resetボタンも復帰
+                btnReset.disabled = false;
+
+            }, 600); // CSSのtransition時間(0.6s)に合わせる
+        }
+
+        // カードクリック時の処理
+        function handleCardClick(card) {
+            // シャッフル前（編集モード）は何もしない（テキストエリアのイベントに任せる）
+            if (!isShuffled) return;
+
+            // シャッフル後（プレイモード）：カードが裏返っていたら表（テキスト）にする
+            if (card.classList.contains('flipped')) {
+                card.classList.remove('flipped');
+            }
+        }
+
+        // 全てのカードを表示
+        function revealAllCards() {
+            if (!isShuffled) return;
+
+            const cards = Array.from(container.children);
+            cards.forEach(card => {
+                card.classList.remove('flipped');
+            });
+        }
+
+        // データクリア
+        function resetData() {
+            // 確認ダイアログはUXの好みによりますが、今回は要件通り即実行
+            // 枚数選択以外のデータを初期化
+            
+            isShuffled = false;
+            
+            // DOMの並び順をID順に戻す（オプション：必須ではないが初期化なので綺麗にする）
+            const cards = Array.from(container.children);
+            cards.sort((a, b) => parseInt(a.dataset.id) - parseInt(b.dataset.id));
+            cards.forEach(card => container.appendChild(card));
+
+            // カードの状態をリセット
+            cards.forEach(card => {
+                card.classList.remove('flipped');
+                const textarea = card.querySelector('textarea');
+                textarea.value = textarea.dataset.default; // 初期数値に戻す
+                textarea.readOnly = false; // 編集可能に戻す
+            });
+            
+            // カード枚数が変更されている可能性があるので再描画の方が安全かつ確実
+            renderCards();
+            updateButtonState();
+        }
+
+        // ボタンの活性/非活性制御
+        function updateButtonState() {
+            if (isShuffled) {
+                // プレイ中
+                inputCount.disabled = true;
+                btnShuffle.disabled = false; // シャッフル済みでも再度シャッフル可能
+                btnReveal.disabled = false;
+            } else {
+                // 編集中
+                inputCount.disabled = false;
+                btnShuffle.disabled = false;
+                btnReveal.disabled = true;
+            }
+        }
+
+        // アプリ起動
+        init();
+
+    </script>
+</body>
+</html>
